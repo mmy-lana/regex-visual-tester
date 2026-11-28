@@ -4,17 +4,17 @@ import { Component, input } from '@angular/core';
   selector: 'app-ui-card',
   standalone: true,
   template: `
-    <div class="border-2 border-zinc-900 bg-white shadow-[4px_4px_0px_0px_rgba(9,9,11,1)] overflow-hidden">
+    <section class="overflow-hidden border-2 border-ink bg-sheet shadow-stamp">
       @if (title()) {
-        <div class="border-b-2 border-zinc-900 bg-zinc-50 px-4 py-3 flex items-center justify-between">
-          <h3 class="font-mono text-xs font-extrabold text-zinc-900 uppercase tracking-widest">{{ title() }}</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-well px-4 py-3">
+          <h2 class="font-mono text-[11px] font-extrabold uppercase tracking-widest text-ink">{{ title() }}</h2>
           <ng-content select="[card-header-actions]"></ng-content>
         </div>
       }
-      <div class="p-5">
+      <div class="p-4 sm:p-5">
         <ng-content></ng-content>
       </div>
-    </div>
+    </section>
   `
 })
 export class CardComponent {

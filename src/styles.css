@@ -1,2 +1,88 @@
-/* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
+/*
+ * Palette — "Risograph Proof"
+ * ---------------------------
+ * The visual language is a two-ink print proof: warm proof paper, near-black
+ * ink rules, a riso red for anything primary, a stamp green for "this compiled
+ * safely", a deeper red for "this did not", and a single ochre for the matched
+ * spans on the proof sheet. Every component paints from these tokens only.
+ *
+ * Measured WCAG 2.1 contrast (README carries the full table):
+ *   ink            on paper/sheet/well   16.56 / 18.06 / 14.77
+ *   ink-muted      on paper/sheet/well    6.84 /  7.46 /  6.10
+ *   ink-subtle     on paper/sheet/well    5.19 /  5.66 /  4.63
+ *   accent         on paper/sheet/well    7.45 /  8.12 /  6.64
+ *   calm           on paper/sheet/well    7.42 /  8.09 /  6.62
+ *   alert          on paper/sheet/well    7.10 /  7.75 /  6.34
+ *   rule (boundary) on paper/sheet        3.49 /  3.81   (>= 3:1 non-text)
+ *   sheet on accent / calm / alert        8.12 /  8.09 /  7.75
+ *   ink on signal (matched span)         11.49
+ */
+@theme {
+  /* Grounds */
+  --color-paper: #f7f3e8;
+  --color-sheet: #fffdf8;
+  --color-well: #eee6d3;
+
+  /* Ink */
+  --color-ink: #171410;
+  --color-ink-muted: #5b5345;
+  --color-ink-subtle: #6e6553;
+
+  /* Rules: `rule` carries real structure (>= 3:1), `rule-soft` is decorative only */
+  --color-rule: #8d8069;
+  --color-rule-soft: #d8cbb0;
+
+  /* Riso red — primary actions, active match, selection */
+  --color-accent: #8f2c1a;
+  --color-accent-strong: #74220f;
+  --color-accent-deep: #4d1508;
+  --color-accent-soft: #f2ddd4;
+  --color-accent-soft-strong: #e8cabb;
+
+  /* Stamp green — "compiled safely", secondary emphasis */
+  --color-calm: #12594a;
+  --color-calm-strong: #0d4638;
+  --color-calm-deep: #0a352c;
+  --color-calm-soft: #d8e8e0;
+
+  /* Ochre — the highlight ink on the proof sheet */
+  --color-signal: #f6c65b;
+  --color-signal-soft: #fae3ae;
+  --color-signal-deep: #3d2a05;
+
+  /* Deep red — compiler errors and rejections */
+  --color-alert: #a1162c;
+  --color-alert-strong: #821024;
+  --color-alert-deep: #5d0d1a;
+  --color-alert-soft: #f7dcdf;
+
+  /* Offset "letterpress" shadows, derived from the ink token */
+  --shadow-stamp-sm: 2px 2px 0 0 var(--color-ink);
+  --shadow-stamp: 3px 3px 0 0 var(--color-ink);
+  --shadow-stamp-lg: 5px 5px 0 0 var(--color-ink);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-sheet);
+  }
+
+  /* One visible focus ring everywhere; accent clears 3:1 on every ground. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}

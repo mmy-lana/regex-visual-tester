@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TesterStateService } from '../../services/tester-state.service';
 
@@ -7,36 +7,48 @@ import { TesterStateService } from '../../services/tester-state.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="space-y-3">
-      <div class="flex items-center justify-between">
-        <label class="block font-mono text-[10px] font-extrabold text-zinc-400 uppercase tracking-widest">Visualizer Preview</label>
-        <span class="font-mono text-[10px] text-zinc-400 font-bold">Matches marked in yellow</span>
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-mono text-[10px] font-extrabold uppercase tracking-widest text-ink-subtle">Proof sheet</h3>
+        <p class="font-mono text-[10px] text-ink-muted" data-testid="highlighter-count">{{ summary() }}</p>
       </div>
-      
-      <div class="border-2 border-zinc-900 bg-white p-5 font-mono text-xs leading-relaxed text-zinc-900 whitespace-pre-wrap select-text min-h-[140px] relative">
+
+      <div
+        class="min-h-[140px] overflow-x-auto border-2 border-ink bg-sheet p-4 font-mono text-xs leading-relaxed text-ink-muted shadow-stamp-sm"
+      >
         @if (state.segments().length === 0) {
-          <span class="text-zinc-400 italic">No text provided or compiled.</span>
+          <span class="italic text-ink-subtle">Add a test string and a pattern to see the highlighted proof.</span>
         } @else {
-          @for (seg of state.segments(); track $index) {
-            @if (seg.isMatch) {
-              <span
-                (mouseenter)="activeId.set(seg.matchId || null)"
-                (mouseleave)="activeId.set(null)"
-                [class]="'inline py-0.5 font-bold transition-all border cursor-help relative group ' + 
-                         (activeId() === seg.matchId 
-                           ? 'bg-zinc-900 text-white border-zinc-900' 
-                           : 'bg-yellow-200 text-zinc-900 border-zinc-900')"
-              >
-                {{ seg.text }}
-                <!-- Instant Hover Stats tooltip -->
-                <span class="hidden group-hover:block absolute bottom-full left-1/2 -translate-x-1/2 mb-1 z-50 bg-zinc-900 text-white font-mono text-[9px] px-2 py-1 rounded shadow-md whitespace-nowrap">
-                  Match #{{ seg.matchId }} | Index: {{ seg.index }}
-                </span>
-              </span>
-            } @else {
-              <span class="text-zinc-500">{{ seg.text }}</span>
+          <span class="whitespace-pre-wrap break-words">
+            @for (seg of state.segments(); track $index) {
+              @if (seg.isMatch) {
+                @if (seg.text === '') {
+                  <!-- Zero-width match: a caret instead of an invisible empty box -->
+                  <span
+                    data-testid="match-span"
+                    [attr.data-match-id]="seg.matchId"
+                    [attr.data-index]="seg.index"
+                    data-zero-width="true"
+                    [attr.title]="'Zero-width match #' + seg.matchId + ' at index ' + seg.index"
+                    [class]="zeroWidthClasses(seg.matchId || null)"
+                    aria-hidden="true"
+                  ></span>
+                } @else {
+                  <span
+                    data-testid="match-span"
+                    [attr.data-match-id]="seg.matchId"
+                    [attr.data-index]="seg.index"
+                    [attr.title]="tooltip(seg.matchId || null, seg.index)"
+                    (mouseenter)="activeId.set(seg.matchId || null)"
+                    (mouseleave)="activeId.set(null)"
+                    [class]="matchClasses(seg.matchId || null)"
+                  >{{ seg.text }}</span>
+                }
+              } @else {
+                <span>{{ seg.text }}</span>
+              }
             }
-          }
+          </span>
         }
       </div>
     </div>
@@ -45,4 +57,36 @@ import { TesterStateService } from '../../services/tester-state.service';
 export class MatchHighlighterComponent {
   state = inject(TesterStateService);
   activeId = signal<number | null>(null);
+
+  summary = computed(() => {
+    const count = this.state.matches().length;
+    const chars = this.state.matches().reduce((total, m) => total + m.text.length, 0);
+    if (this.state.regexResult().error !== null) return 'Blocked — nothing highlighted';
+    if (count === 0) return 'No matches — the full text is shown as-is';
+    const capped = this.state.regexResult().truncated ? ' (first ' + count + ', capped)' : '';
+    return `${count} ${count === 1 ? 'match' : 'matches'} shaded in ochre${capped} · ${chars} characters`;
+  });
+
+  tooltip(matchId: number | null, index: number): string {
+    return `Match #${matchId} · starts at index ${index}`;
+  }
+
+  /** The active match inverts to riso red so hover/focus state is a fill, not a hue shift. */
+  matchClasses(matchId: number | null): string {
+    const base =
+      'cursor-help border-b-2 font-bold transition-colors duration-150 ';
+    return (
+      base +
+      (this.activeId() === matchId
+        ? 'border-accent-strong bg-accent text-sheet'
+        : 'border-ink bg-signal text-signal-deep')
+    );
+  }
+
+  zeroWidthClasses(matchId: number | null): string {
+    return (
+      'mx-px inline-block h-3.5 w-0.5 translate-y-0.5 align-middle transition-colors duration-150 ' +
+      (this.activeId() === matchId ? 'bg-accent-strong' : 'bg-accent')
+    );
+  }
 }

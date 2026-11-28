@@ -5,15 +5,24 @@ import { TesterStateService } from '../../services/tester-state.service';
   selector: 'app-test-string',
   standalone: true,
   template: `
-    <div class="space-y-2">
-      <label class="block font-mono text-[10px] font-extrabold text-zinc-400 uppercase tracking-widest">Test String Context</label>
-      <div class="border-2 border-zinc-900 bg-white">
+    <div class="space-y-1.5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <label for="test-string-input" class="font-mono text-[10px] font-extrabold uppercase tracking-widest text-ink-subtle">
+          Test string
+        </label>
+        <span class="font-mono text-[10px] text-ink-subtle">
+          {{ state.testString().length }} characters · newlines are preserved
+        </span>
+      </div>
+      <div class="border-2 border-ink bg-sheet shadow-stamp-sm focus-within:border-accent">
         <textarea
+          id="test-string-input"
           [value]="state.testString()"
           (input)="onTextInput($event)"
           rows="6"
-          placeholder="Insert target validation contents here..."
-          class="w-full p-4 font-mono text-xs leading-relaxed text-zinc-950 focus:outline-none resize-y block min-h-[140px]"
+          spellcheck="false"
+          placeholder="Paste or type the text you want to test against…"
+          class="block min-h-[140px] w-full resize-y bg-transparent p-4 font-mono text-xs leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
         ></textarea>
       </div>
     </div>
